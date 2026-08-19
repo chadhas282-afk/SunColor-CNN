@@ -28,7 +28,7 @@ def predict():
         input_filepath = os.path.join(app.config['UPLOAD_FOLDER'], filename)
         file.save(input_filepath)
         img_pil = Image.open(input_filepath).convert('RGB')
-        img_pil.thumbnail((800, 800)) # Prevent Out of Memory (OOM) on free servers
+        img_pil.thumbnail((500, 500)) # Prevent Out of Memory (OOM) on free servers
         img_np = np.array(img_pil)
         L_channel = preprocess_image(img_np)
         rgb_result = postprocess_image(net, L_channel, img_np)

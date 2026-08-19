@@ -1,4 +1,5 @@
 import cv2
+cv2.setNumThreads(1)
 import numpy as np
 def build_model():
     prototxt = "models/colorization_deploy_v2.prototxt"
