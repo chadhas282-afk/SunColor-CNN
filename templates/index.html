@@ -118,3 +118,43 @@
             font-family: inherit;
         }
         button[type="submit"]:hover {
+             transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 12px 25px rgba(138, 43, 226, 0.5);
+        }
+        button[type="submit"]:active {
+            transform: translateY(1px);
+        }
+        .results-container {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 4rem;
+            flex-wrap: wrap;
+        }
+        .image-card {
+            flex: 1 1 400px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: transform 0.4s ease;
+        }
+        .image-card:hover {
+            transform: translateY(-10px);
+        }
+        .image-card h3 {
+            margin: 0 0 1.5rem 0;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 0.9rem;
+        }
+        .image-wrapper {
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        .image-wrapper img {
+            width: 100%;
