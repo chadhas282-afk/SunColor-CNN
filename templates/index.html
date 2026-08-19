@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AI Image Colorization Web Application. Upload black and white photos to instantly colorize them using deep learning.">
+    <title>SunColor CNN - Image Colorizer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #8a2be2;
+            --secondary: #ff007f;
+            --bg-color: #0b0c10;
+            --surface-color: rgba(30, 30, 35, 0.7);
+            --text-primary: #ffffff;
+            --text-secondary: #c5c6c7;
+        }
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: linear-gradient(-45deg, #0b0c10, #1f2833, #0b0c10, #2c0b2e);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: var(--text-primary);
+            margin: 0;
+            padding: 3rem 1rem;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            background: var(--surface-color);
+            backdrop-filter: blur(15px);
