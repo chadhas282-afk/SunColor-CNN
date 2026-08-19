@@ -78,3 +78,43 @@
             border: 2px dashed rgba(255, 255, 255, 0.2);
             border-radius: 16px;
             padding: 3rem;
+            margin-bottom: 2rem;
+            transition: all 0.3s ease;
+        }
+        .upload-area:hover {
+            border-color: var(--primary);
+            background: rgba(255, 255, 255, 0.05);
+        }
+        input[type="file"] {
+            display: none;
+        }
+        .custom-file-upload {
+            display: inline-block;
+            padding: 0.8rem 2rem;
+            cursor: pointer;
+            border-radius: 50px;
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-bottom: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .custom-file-upload:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+        button[type="submit"] {
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 1rem 3rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(138, 43, 226, 0.3);
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+        button[type="submit"]:hover {
