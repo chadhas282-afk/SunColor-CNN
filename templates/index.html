@@ -38,7 +38,7 @@
             max-width: 1000px;
             background: var(--surface-color);
             backdrop-filter: blur(15px);
-             -webkit-backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
             border: 1px solid rgba(255, 255, 255, 0.1);
             border-radius: 24px;
             padding: 4rem 2rem;
@@ -118,7 +118,7 @@
             font-family: inherit;
         }
         button[type="submit"]:hover {
-             transform: translateY(-3px) scale(1.02);
+            transform: translateY(-3px) scale(1.02);
             box-shadow: 0 12px 25px rgba(138, 43, 226, 0.5);
         }
         button[type="submit"]:active {
@@ -238,3 +238,67 @@
                 100% { transform: translateY(0px); }
             }
         </style>
+        <h1>SunColor <span class="expandable-cnn">C<span class="cnn-text">onvolutional&nbsp;</span>N<span class="cnn-text">eural&nbsp;</span>N<span class="cnn-text">etwork</span></span></h1>
+        <p class="subtitle">Breathe life into black and white photos instantly, powered by state-of-the-art Deep Learning.</p>
+        <form id="upload-form">
+            <div class="upload-area">
+                <label for="file-upload" class="custom-file-upload">
+                    Choose an Image
+                </label>
+                <input id="file-upload" type="file" name="file" accept="image/*" required onchange="document.getElementById('file-name').textContent = this.files[0].name">
+                <span id="file-name">No file selected</span>
+            </div>
+            <button type="submit" id="submit-btn">Colorize Now</button>
+            <div id="loading">
+                <div class="spinner"></div>
+                <p>Analyzing and coloring...</p>
+            </div>
+        </form>
+        <div class="results-container" id="results-container" style="display: none;">
+            <div class="image-card">
+                <h3>Original Grayscale</h3>
+                <div class="image-wrapper">
+                    <img id="original-img" src="" alt="Original Grayscale Image">
+                </div>
+            </div>
+            <div class="image-card">
+                <h3>Colorized Masterpiece</h3>
+                <div class="image-wrapper">
+                    <img id="colorized-img" src="" alt="Colorized Output">
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        document.getElementById('upload-form').addEventListener('submit', function(e) {
+            e.preventDefault(); 
+            document.getElementById('submit-btn').style.display = 'none';
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('results-container').style.display = 'none';
+            var formData = new FormData(this);
+            fetch('/predict', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('submit-btn').style.display = 'inline-block';
+                if (data.error) {
+                    alert("Error: " + data.error);
+                } else {
+                    document.getElementById('original-img').src = data.original_image;
+                    document.getElementById('colorized-img').src = data.colorized_image;
+                    document.getElementById('results-container').style.display = 'flex';
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('submit-btn').style.display = 'inline-block';
+                alert("An error occurred while uploading the image.");
+            });
+        });
+    </script>
+</body>
+</html>
