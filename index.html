@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Image Colorization (Browser-based)</title>
+    <script src="https://docs.opencv.org/4.8.0/opencv.js" async onload="onOpenCvReady();"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #1a1a1a; color: white; display: flex; flex-direction: column; align-items: center; min-height: 100vh; margin: 0; padding: 20px;}
+        h1 { margin-bottom: 5px; text-align: center; }
+        p { color: #aaa; margin-bottom: 20px; text-align: center; }
+        .upload-btn { background: linear-gradient(135deg, #6366f1, #a855f7); border: none; padding: 12px 24px; color: white; border-radius: 8px; cursor: pointer; font-size: 16px; margin-bottom: 20px; transition: opacity 0.2s;}
+        .upload-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .upload-btn:hover:not(:disabled) { opacity: 0.9; }
+        .canvas-container { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; width: 100%; max-width: 1000px; }
+        .canvas-wrapper { display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 400px; }
+        canvas { border: 2px solid #333; border-radius: 10px; width: 100%; height: auto; box-shadow: 0 4px 15px rgba(0,0,0,0.5); background-color: #2a2a2a;}
+        .status { margin-bottom: 20px; font-weight: bold; color: #ffeb3b; text-align: center; padding: 10px; background: rgba(0,0,0,0.3); border-radius: 8px; border: 1px solid #444;}
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <h1>AI Image Colorization</h1>
+    <p>Runs entirely inside your browser! 100% Free & Private.</p>
+    <div class="status" id="status">Loading OpenCV.js (Initializing)...</div>
+    <input type="file" id="fileInput" accept="image/*" class="hidden" disabled>
+    <button class="upload-btn" id="uploadBtn" disabled onclick="document.getElementById('fileInput').click()">Upload B&W Image</button>
+    <div class="canvas-container">
+        <div class="canvas-wrapper">
+            <h3>Original</h3>
+            <canvas id="canvasInput"></canvas>
+        </div>
+        <div class="canvas-wrapper">
+            <h3>Colorized</h3>
+            <canvas id="canvasOutput"></canvas>
+        </div>
+    </div>
+    <script>
+        let net = null;
+        let isReady = false;
+        const statusEl = document.getElementById('status');
+        const uploadBtn = document.getElementById('uploadBtn');
+        const fileInput = document.getElementById('fileInput');
+        const pts_in_hull = [-90, -90, -90, -90, -90, -80, -80, -80, -80, -80, -80, -80, -80, -70, -70, -70, -70, -70, -70, -70, -70, -70, -70, -60, -60, -60, -60, -60, -60, -60, -60, -60, -60, -60, -60, -50, -50, -50, -50, -50, -50, -50, -50, -50, -50, -50, -50, -50, -50, -40, -40, -40, -40, -40, -40, -40, -40, -40, -40, -40, -40, -40, -40, -40, -30, -30, -30, -30, -30, -30, -30, -30, -30, -30, -30, -30, -30, -30, -30, -30, -20, -20, -20, -20, -20, -20, -20, -20, -20, -20, -20, -20, -20, -20, -20, -20, -10, -10, -10, -10, -10, -10, -10, -10, -10, -10, -10, -10, -10, -10, -10, -10, -10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 60, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 70, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 50, 60, 70, 80, 90, 20, 30, 40, 50, 60, 70, 80, 90, 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, -20, -10, 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, -30, -20, -10, 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, -40, -30, -20, -10, 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, -50, -40, -30, -20, -10, 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, -50, -40, -30, -20, -10, 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, -60, -50, -40, -30, -20, -10, 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, -70, -60, -50, -40, -30, -20, -10, 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, -80, -70, -60, -50, -40, -30, -20, -10, 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, -80, -70, -60, -50, -40, -30, -20, -10, 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, -90, -80, -70, -60, -50, -40, -30, -20, -10, 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, -100, -90, -80, -70, -60, -50, -40, -30, -20, -10, 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, -100, -90, -80, -70, -60, -50, -40, -30, -20, -10, 0, 10, 20, 30, 40, 50, 60, 70, 80, -110, -100, -90, -80, -70, -60, -50, -40, -30, -20, -10, 0, 10, 20, 30, 40, 50, 60, 70, 80, -110, -100, -90, -80, -70, -60, -50, -40, -30, -20, -10, 0, 10, 20, 30, 40, 50, 60, 70, 80, -110, -100, -90, -80, -70, -60, -50, -40, -30, -20, -10, 0, 10, 20, 30, 40, 50, 60, 70, -110, -100, -90, -80, -70, -60, -50, -40, -30, -20, -10, 0, 10, 20, 30, 40, 50, 60, 70, -90, -80, -70, -60, -50, -40, -30, -20, -10, 0];
+        async function fetchModelFile(url, filename) {
+            statusEl.innerText = `Downloading ${filename}... (This might take a minute)`;
+            const response = await fetch(url);
+            if (!response.ok) throw new Error(`Failed to load ${filename}`);
+            let data;
+            if (filename === "colorization_deploy_v2.prototxt") {
+                let text = await response.text();
+                let index = text.indexOf('name: "conv8_313_rh"');
+                if (index !== -1) {
+                    let cutIndex = text.lastIndexOf('layer {', index);
+                    text = text.substring(0, cutIndex);
+                }
+                data = new TextEncoder().encode(text);
+            } else {
+                const buffer = await response.arrayBuffer();
+                data = new Uint8Array(buffer);
+            }
+            cv.FS_createDataFile('/', filename, data, true, false, false);
+        }
+        async function onOpenCvReady() {
+            cv['onRuntimeInitialized'] = async () => {
+                try {
+                    statusEl.innerText = "Downloading model architecture...";
+                    const pTxtUrl = "https://raw.githubusercontent.com/richzhang/colorization/caffe/colorization/models/colorization_deploy_v2.prototxt";
+                    await fetchModelFile(pTxtUrl, "colorization_deploy_v2.prototxt");
+                    statusEl.innerText = "Downloading Caffe Model (128MB) - Please wait...";
+                    const cModelUrl = "https://storage.openvinotoolkit.org/repositories/datumaro/models/colorization/colorization_release_v2.caffemodel";
+                    await fetchModelFile(cModelUrl, "colorization_release_v2.caffemodel");
+                    statusEl.innerText = "Initializing Neural Network...";
+                    net = cv.readNetFromCaffe("colorization_deploy_v2.prototxt", "colorization_release_v2.caffemodel");
+                    statusEl.innerText = "Ready! Upload a black and white image.";
+                    statusEl.style.color = "#4caf50";
+                    uploadBtn.disabled = false;
+                    fileInput.disabled = false;
+                    isReady = true;
+                } catch (e) {
+                    statusEl.innerText = "Error initializing: " + e.message;
+                    statusEl.style.color = "#f44336";
+                    console.error(e);
+                }
+            };
+        }
+        fileInput.addEventListener('change', (e) => {
+            if (!isReady) return;
+            const file = e.target.files[0];
+            if (!file) return;
+            statusEl.innerText = "Loading image...";
+            statusEl.style.color = "#ffeb3b";
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvasInput = document.getElementById('canvasInput');
+                    const ctx = canvasInput.getContext('2d');
+                    const MAX_SIZE = 500;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > MAX_SIZE || h > MAX_SIZE) {
+                        const ratio = Math.min(MAX_SIZE / w, MAX_SIZE / h);
+                        w = w * ratio;
+                        h = h * ratio;
+                    }
+                    canvasInput.width = w;
+                    canvasInput.height = h;
+                    ctx.drawImage(img, 0, 0, w, h);
+                    setTimeout(() => processImage(canvasInput), 50);
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+        function processImage(canvasInput) {
+            statusEl.innerText = "Colorizing... (Your browser might freeze for ~10 seconds. This is normal!)";
+            statusEl.style.color = "#ff9800";
+            setTimeout(() => {
+                try {
+                    let src = cv.imread(canvasInput);
+                    let lab = new cv.Mat();
+                    cv.cvtColor(src, lab, cv.COLOR_RGBA2RGB); 
+                    let lab_f32 = new cv.Mat();
+                    lab.convertTo(lab_f32, cv.CV_32F, 1.0 / 255.0);
+                    cv.cvtColor(lab_f32, lab_f32, cv.COLOR_RGB2Lab);
+                    let channels = new cv.MatVector();
+                    cv.split(lab_f32, channels);
+                    let L_original = channels.get(0);
+                    let L_rs = new cv.Mat();
+                    cv.resize(L_original, L_rs, new cv.Size(224, 224));
+                    let fifty = new cv.Mat(L_rs.rows, L_rs.cols, L_rs.type(), new cv.Scalar(50));
+                    cv.subtract(L_rs, fifty, L_rs);
+                    fifty.delete();
+                    let blob = cv.blobFromImage(L_rs, 1.0, new cv.Size(224, 224), new cv.Scalar(0, 0, 0, 0), false, false);
+                    net.setInput(blob);
+                    let prob = net.forward("conv8_313");
+                    let logitsData = prob.data32F;
+                    const H = 56;
+                    const W = 56;
+                    let ab_data = new Float32Array(2 * H * W);
+                    for (let i = 0; i < H * W; i++) {
+                        let max_z = -Infinity;
+                        for (let c = 0; c < 313; c++) {
+                            let z = logitsData[c * (H * W) + i] * 2.606; 
+                            if (z > max_z) max_z = z;
+                        }
+                        let sum_exp = 0;
+                        let exp_z = new Float32Array(313);
+                        for (let c = 0; c < 313; c++) {
+                            let z = logitsData[c * (H * W) + i] * 2.606;
+                            let e = Math.exp(z - max_z);
+                            exp_z[c] = e;
+                            sum_exp += e;
+                        }
+                        let a_sum = 0;
+                        let b_sum = 0;
+                        for (let c = 0; c < 313; c++) {
+                            let p = exp_z[c] / sum_exp; 
+                            let pt_a = pts_in_hull[c];
+                            let pt_b = pts_in_hull[313 + c];
+                            a_sum += p * pt_a;
+                            b_sum += p * pt_b;
+                        }
+                        ab_data[i] = a_sum;
+                        ab_data[H * W + i] = b_sum;
+                    }
+                    let ab_interleaved = new Float32Array(H * W * 2);
+                    for(let i=0; i < H * W; i++) {
+                        ab_interleaved[i*2] = ab_data[i];       
+                        ab_interleaved[i*2+1] = ab_data[H*W+i]; 
+                    }
+                    let ab = cv.matFromArray(H, W, cv.CV_32FC2, ab_interleaved);
+                    let ab_rs = new cv.Mat();
+                    cv.resize(ab, ab_rs, new cv.Size(src.cols, src.rows));
+                    let final_channels = new cv.MatVector();
+                    final_channels.push_back(L_original);
+                    let ab_split = new cv.MatVector();
+                    cv.split(ab_rs, ab_split);
+                    final_channels.push_back(ab_split.get(0));
+                    final_channels.push_back(ab_split.get(1));
+                    let colorized_lab = new cv.Mat();
+                    cv.merge(final_channels, colorized_lab);
+                    let colorized_rgb_f32 = new cv.Mat();
+                    cv.cvtColor(colorized_lab, colorized_rgb_f32, cv.COLOR_Lab2RGB);
+                    let colorized_rgb = new cv.Mat();
+                    colorized_rgb_f32.convertTo(colorized_rgb, cv.CV_8U, 255.0);
+                    cv.imshow('canvasOutput', colorized_rgb);
+                    statusEl.innerText = "Success! Image Colorized.";
+                    statusEl.style.color = "#4caf50";
+                    src.delete(); lab.delete(); lab_f32.delete(); channels.delete(); L_original.delete();
+                    L_rs.delete(); blob.delete(); prob.delete(); ab.delete(); ab_rs.delete();
+                    final_channels.delete(); ab_split.delete(); colorized_lab.delete();
+                    colorized_rgb_f32.delete(); colorized_rgb.delete();
+                } catch(e) {
+                    let msg = (typeof e === 'number') ? cv.exceptionFromPtr(e).msg : (e.message || e);
+                    statusEl.innerText = "Error during colorization: " + msg;
+                    statusEl.style.color = "#f44336";
+                    console.error("OpenCV Error:", msg, e);
+                }
+            }, 100);
+        }
+    </script>
+</body>
+</html>

@@ -1,6 +1,0 @@
-Flask
-numpy
-Pillow
-werkzeug
-opencv-python-headless<5.0
-gunicorn
