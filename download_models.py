@@ -12,7 +12,7 @@ def download_file(url, filepath):
 
 if __name__ == "__main__":
     prototxt_url = "https://raw.githubusercontent.com/richzhang/colorization/caffe/colorization/models/colorization_deploy_v2.prototxt"
-    caffemodel_url = "https://people.eecs.berkeley.edu/~rich.zhang/projects/2016_colorization/files/demo_v2/colorization_release_v2.caffemodel"
+    caffemodel_url = "https://storage.openvinotoolkit.org/repositories/datumaro/models/colorization/colorization_release_v2.caffemodel"
     pts_url = "https://github.com/richzhang/colorization/raw/caffe/colorization/resources/pts_in_hull.npy"
 
     download_file(prototxt_url, "models/colorization_deploy_v2.prototxt")
