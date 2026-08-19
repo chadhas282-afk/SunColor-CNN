@@ -1,0 +1,23 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+env/
+ENV/
+
+# Mac OS
+.DS_Store
+
+# Models / Large files
+*.caffemodel
+*.npy
+
+# Logs and databases
+*.log
+*.sqlite3
+
+# Environment variables
+.env
