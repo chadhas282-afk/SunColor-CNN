@@ -198,3 +198,43 @@
                 padding: 2rem 1.2rem;
                 border-radius: 16px;
             }
+            h1 {
+                font-size: 1.8rem;
+            }
+            .expandable-cnn:hover .cnn-text { 
+                font-size: 1.8rem; 
+            }
+            p.subtitle {
+                font-size: 1rem;
+                margin-bottom: 2rem;
+            }
+            .upload-area {
+                padding: 2rem 1rem;
+            }
+            .image-card {
+                flex: 1 1 100%;
+                padding: 1rem;
+            }
+            button[type="submit"] {
+                width: 100%;
+                padding: 1rem 1.5rem;
+            }
+            .results-container {
+                gap: 1.5rem;
+                margin-top: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div style="margin-bottom: 1.5rem;">
+            <img src="/static/logo.png" alt="SunColor Logo" style="width: 120px; height: 120px; border-radius: 50%; box-shadow: 0 10px 25px rgba(138, 43, 226, 0.5); border: 2px solid rgba(255, 255, 255, 0.1); object-fit: cover; animation: logoFloat 6s ease-in-out infinite;">
+        </div>
+        <style>
+            @keyframes logoFloat {
+                0% { transform: translateY(0px); }
+                50% { transform: translateY(-10px); }
+                100% { transform: translateY(0px); }
+            }
+        </style>
